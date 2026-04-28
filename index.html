@@ -530,9 +530,11 @@
     for (const p of preguntasPendientesImportar) {
       if (!bancoPreguntas.some(base => base.texto.toLowerCase() === p.texto.toLowerCase())) {
         await addDoc(collection(db, "preguntas"), { ...p, fechaCreacion: new Date() });
+        bancoPreguntas.push(p); // <--- LA MAGIA AQUÍ: Le avisamos a la memoria al instante
         count++;
       }
     }
+
     alert(`✅ Subida finalizada: ${count} preguntas guardadas.`);
     document.getElementById('textoImportacion').value = '';
     document.getElementById('ventanaRevision').style.display = 'none';
