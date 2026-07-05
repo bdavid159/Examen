@@ -56,6 +56,9 @@
         .audit-item { background: #f8f9fa; border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
         .audit-inputs { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
         .audit-input { flex: 1; min-width: 150px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; background: white; }
+        
+        /* Estilo para el nuevo bloque de edición masiva */
+        .mass-edit-block { background: #eef2f5; padding: 15px; border-radius: 8px; margin-bottom: 20px; border: 1px solid #cdd4db; }
     </style>
 </head>
 <body>
@@ -174,7 +177,7 @@
     </div>
 
     <div id="importador" class="module">
-        <h2>Auditoría e Importación Masiva (3 Niveles)</h2>
+        <h2>Auditoría e Importación Masiva</h2>
         <div class="add-form-container">
             <p style="margin-top:0;"><strong>1. Pega tu bloque de texto generado por la IA.</strong><br>La app leerá automáticamente las etiquetas <code>[Área: ...] [Norma: ...] [Libro: ...]</code>.</p>
             <textarea id="textoImportacion" class="form-input" rows="8" placeholder="Pega tu bloque de preguntas aquí..."></textarea>
@@ -184,7 +187,30 @@
         <div id="ventanaRevision" style="display: none; background: white; border: 2px solid var(--secondary); padding: 20px; border-radius: 8px;">
             <h3 style="color: var(--secondary); margin-top: 0;">2. Auditoría Previa (Control de Calidad)</h3>
             <div class="audit-summary" id="resumenAuditoria"></div>
-            <p style="color: #7f8c8d; font-size: 14px;">Revisa cómo la app clasificó tus preguntas. Puedes corregir Área, Norma o Libro antes de guardar.</p>
+            
+            <div class="mass-edit-block">
+                <h4 style="margin-top:0; color: var(--primary);">✏️ Edición Masiva (Cambiar para todo el bloque)</h4>
+                <p style="font-size:13px; color:#555; margin-bottom:10px;">Si quieres forzar que todas las preguntas de abajo tengan la misma Área, Norma o Libro, escríbelo aquí y presiona Aplicar.</p>
+                <div class="form-grid">
+                    <div>
+                        <label style="font-size:12px; font-weight:bold;">Área Global:</label>
+                        <input type="text" id="masivoArea" class="form-input" placeholder="Ej. Derecho Administrativo" style="margin-bottom:5px;">
+                    </div>
+                    <div>
+                        <label style="font-size:12px; font-weight:bold;">Norma Global:</label>
+                        <input type="text" id="masivoNorma" class="form-input" placeholder="Ej. COA" style="margin-bottom:5px;">
+                    </div>
+                    <div style="grid-column: 1 / -1;">
+                        <label style="font-size:12px; font-weight:bold;">Libro Global (Opcional):</label>
+                        <div style="display:flex; gap:10px;">
+                            <input type="text" id="masivoLibro" class="form-input" placeholder="Ej. Libro Primero" style="margin-bottom:0; flex:1;">
+                            <button class="btn btn-warning" onclick="aplicarEdicionMasiva()" style="white-space:nowrap; cursor:pointer;">🔄 Aplicar a todas</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <p style="color: #7f8c8d; font-size: 14px;">Revisa cómo la app clasificó tus preguntas individualmente. Puedes corregirlas abajo si lo deseas.</p>
             <div id="listaRevision" style="margin-bottom: 20px;"></div>
             <button class="btn btn-success" style="width: 100%; font-size: 18px;" onclick="confirmarSubidaMasiva()">✅ Confirmar Clasificación e Importar a la Nube</button>
         </div>
@@ -237,7 +263,6 @@
       actualizarNormasBib(); actualizarNormasExamen();
   }
 
-  // Generador Inteligente de Checkboxes combinando Norma y Libro
   window.generarCheckboxesNormas = function(idArea, idContenedor, funcionFiltro) {
       const areaSelec = document.getElementById(idArea).value;
       const cont = document.getElementById(idContenedor);
@@ -247,7 +272,6 @@
           if(funcionFiltro) window[funcionFiltro](); return;
       }
 
-      // Encontrar combinaciones únicas de "Norma ||| Libro"
       let combinaciones = [];
       window.bancoPreguntas.forEach(p => {
           if (p.area === areaSelec) {
@@ -282,7 +306,7 @@
       
       if(fArea !== 'todas') {
           const checkboxes = document.querySelectorAll(`.chk-norma-checkboxesNormasBib:checked`);
-          const combosSeleccionados = Array.from(checkboxes).map(cb => cb.value); // Formato: "Norma|||Libro"
+          const combosSeleccionados = Array.from(checkboxes).map(cb => cb.value);
           
           f = f.filter(p => {
               if (p.area !== fArea) return false;
@@ -327,7 +351,6 @@
       }
       disponibles = disponibles.sort(() => Math.random() - 0.5).slice(0, Math.min(cantidad, disponibles.length));
       
-      // Inteligente siempre es realista, pero podemos dejar que el checkbox mande
       examEnModoEstudio = document.getElementById('modoEstudioCheck')?.checked || false;
       iniciarExamen(disponibles, "General Inteligente");
   };
@@ -371,7 +394,6 @@
           let opcionesMezcladas = p.opciones.map((txt, idxO) => ({ txt, idxO })).sort(() => Math.random() - 0.5);
           let htmlOpciones = opcionesMezcladas.map(opc => `<label style="display:block; padding:10px; border:1px solid #ccc; border-radius:4px; margin-bottom:8px; cursor:pointer;"><input type="radio" name="p_${index}" onchange="guardarRespuesta(${index}, ${opc.idxO})" style="margin-right:10px;"> ${opc.txt}</label>`).join('');
           
-          // Lógica del MODO ESTUDIO
           let btnEstudio = examEnModoEstudio ? `
               <button class="btn btn-warning" style="margin-top:10px; font-size:14px; padding:8px 12px;" onclick="document.getElementById('ayuda_${index}').style.display='block'">👀 Consultar Base Legal</button>
               <div id="ayuda_${index}" style="display:none; margin-top:10px; padding:15px; background:#e8f8f5; border-left:4px solid var(--success); color:var(--dark);">
@@ -426,13 +448,11 @@
       await addDoc(collection(db, "historial"), { fecha: new Date().toLocaleString(), modo: modoExamenActual, nota: `${nota}/10`, tiempo: txtDemorado, timestamp: new Date() });
   };
 
-  // --- REVISIÓN CON ARTÍCULOS ---
   window.verRevision = (tipo) => {
       const cont = document.getElementById('contenidoRevision'); const titulo = document.getElementById('tituloRevision'); document.getElementById('moduloRevision').style.display = 'block';
       let esCor = tipo === 'correctas'; titulo.innerText = esCor ? "Respuestas Correctas" : "Errores Cometidos"; titulo.style.color = esCor ? "var(--success)" : "var(--danger)";
       let lista = esCor ? revisionCorrectas : revisionIncorrectas;
       
-      // La mejora fundamental: Mostrar el texto de respuesta completo que incluye el artículo
       cont.innerHTML = lista.map(i => `
         <div style="margin-bottom:15px; padding:15px; background:${esCor?'#e8f8f5':'#fdedec'}; border-left:4px solid ${esCor?'var(--success)':'var(--danger)'};">
             <strong>${i.p.texto}</strong><br>
@@ -445,7 +465,7 @@
       document.getElementById('moduloRevision').scrollIntoView({behavior: 'smooth'});
   };
 
-  // --- IMPORTADOR INTELIGENTE (3 NIVELES) ---
+  // --- IMPORTADOR INTELIGENTE ---
   window.procesarTextoImportacion = function() {
       const texto = document.getElementById('textoImportacion').value;
       if (!texto.trim()) return alert("El cajón está vacío.");
@@ -460,7 +480,6 @@
       for(let l of lineas) {
           let lLim = l.replace(/\*\*/g, '').trim();
 
-          // Escanear las 3 etiquetas
           let matchArea = lLim.match(/\[[ÁA]rea:\s*(.+?)\]/i);
           let matchNorma = lLim.match(/\[Norma:\s*(.+?)\]/i);
           let matchLibro = lLim.match(/\[Libro:\s*(.+?)\]/i);
@@ -493,7 +512,6 @@
               pActual.opciones.push(lLim.replace(/^[a-e][\.\-\)]\s*/i, '')); 
           } 
           else if (/^Respuesta correcta[:\s]+/i.test(lLim) && pActual) { 
-              // Guardamos el texto completo que incluye el artículo para usarlo en la revisión
               pActual.respuestaTexto = lLim.replace(/^Respuesta correcta[:\s]*/i, '').trim(); 
           } 
       }
@@ -544,6 +562,26 @@
       document.getElementById('ventanaRevision').style.display = 'block';
   };
 
+  // --- NUEVA FUNCIÓN: APLICAR EDICIÓN MASIVA ---
+  window.aplicarEdicionMasiva = function() {
+      const mArea = document.getElementById('masivoArea').value.trim();
+      const mNorma = document.getElementById('masivoNorma').value.trim();
+      const mLibro = document.getElementById('masivoLibro').value.trim();
+
+      if (!mArea && !mNorma && !mLibro) {
+          return alert("⚠️ Escribe al menos un valor en Área, Norma o Libro para aplicar a todas.");
+      }
+
+      for (let i = 0; i < preguntasPendientesImportar.length; i++) {
+          if (mArea) document.getElementById(`auditArea_${i}`).value = mArea;
+          if (mNorma) document.getElementById(`auditNorma_${i}`).value = mNorma;
+          if (mLibro) document.getElementById(`auditLibro_${i}`).value = mLibro;
+      }
+      
+      alert("✅ ¡Magia! Se han actualizado los campos de todas las preguntas en la lista de revisión. Puedes revisarlas abajo y confirmar la subida.");
+  };
+
+  // --- SUBIDA FINAL A FIREBASE ---
   window.confirmarSubidaMasiva = async function() {
       const btn = event.target; btn.innerText = "⏳ Subiendo a la nube..."; btn.disabled = true;
       let count = 0;
@@ -562,8 +600,14 @@
       }
       
       alert(`✅ Auditoría y Subida Finalizada. ${count} preguntas importadas correctamente.`);
+      
+      // Limpiar todo después de subir
       document.getElementById('textoImportacion').value = ''; 
+      document.getElementById('masivoArea').value = '';
+      document.getElementById('masivoNorma').value = '';
+      document.getElementById('masivoLibro').value = '';
       document.getElementById('ventanaRevision').style.display = 'none';
+      
       btn.innerText = "✅ Confirmar Clasificación e Importar a la Nube"; btn.disabled = false;
       
       cargarPreguntasDesdeNube(); 
