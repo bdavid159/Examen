@@ -28,7 +28,7 @@
         .btn-primary { background: var(--secondary); }
         .btn-success { background: var(--success); }
         .btn-danger { background: var(--danger); }
-        .btn-warning { background: var(--warning); color: #fff; }
+        .btn-warning { background: var(--warning); color: #dark; }
         
         .question-list { max-height: 500px; overflow-y: auto; padding: 10px; }
         .q-item { padding: 12px; border-bottom: 1px solid #eee; }
@@ -52,11 +52,10 @@
         .checkbox-label:hover { background: #d5d8dc; }
         .checkbox-label input:checked + span { font-weight: bold; color: var(--primary); }
 
-        /* Estilos nuevos para la auditoría */
         .audit-summary { background: #e8f8f5; padding: 15px; border-radius: 8px; border-left: 5px solid var(--success); margin-bottom: 20px; }
         .audit-item { background: #f8f9fa; border: 1px solid #ddd; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
-        .audit-inputs { display: flex; gap: 10px; margin-top: 10px; }
-        .audit-input { flex: 1; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; background: white; }
+        .audit-inputs { display: flex; gap: 10px; margin-top: 10px; flex-wrap: wrap; }
+        .audit-input { flex: 1; min-width: 150px; padding: 8px; border: 1px solid #ccc; border-radius: 4px; font-size: 14px; background: white; }
     </style>
 </head>
 <body>
@@ -98,7 +97,7 @@
             <div style="background: #e8f8f5; border-left: 5px solid var(--success); padding: 15px; border-radius: 8px; margin-bottom: 20px;">
                 <h4 style="margin-top:0; color: var(--success);">🧠 Modo Inteligente General</h4>
                 <p style="margin:0 0 15px 0;">Mezcla TODAS las áreas hasta dominar el banco, sin repetir preguntas ya vistas.</p>
-                <div class="form-grid">
+                <div class="form-grid" style="align-items: center;">
                     <select id="configCantidadGlobal" class="form-select" style="margin-bottom:0;">
                         <option value="10">Simulacro Rápido (10 Preguntas)</option>
                         <option value="20">Prueba Media (20 Preguntas)</option>
@@ -109,7 +108,7 @@
             </div>
 
             <div style="background: #f8f9fa; border-left: 5px solid var(--secondary); padding: 15px; border-radius: 8px;">
-                <h4 style="margin-top:0; color: var(--secondary);">🎯 Modo Estudio Específico (Mix & Match)</h4>
+                <h4 style="margin-top:0; color: var(--secondary);">🎯 Modo Estudio Específico (Por Libros)</h4>
                 <div class="form-grid" style="margin-bottom: 10px;">
                     <div>
                         <label style="font-weight: bold; display: block; margin-bottom:5px;">Elige el Área a estudiar:</label>
@@ -126,8 +125,17 @@
                         </select>
                     </div>
                 </div>
+                
                 <div id="checkboxesNormasExamen"></div>
-                <button class="btn btn-primary" style="width: 100%; margin-top: 10px;" onclick="iniciarSimulacroEspecifico()">▶ Iniciar Examen Configurado</button>
+
+                <div style="margin-top:15px; padding:10px; background:#fff3cd; border-radius:6px; border:1px solid #ffeeba;">
+                    <label style="font-weight:bold; cursor:pointer; display:flex; align-items:center; gap:10px;">
+                        <input type="checkbox" id="modoEstudioCheck" style="transform: scale(1.5);"> 
+                        Activar MODO ESTUDIO (Permite ver las respuestas y artículos durante el examen)
+                    </label>
+                </div>
+
+                <button class="btn btn-primary" style="width: 100%; margin-top: 15px;" onclick="iniciarSimulacroEspecifico()">▶ Iniciar Examen Configurado</button>
             </div>
         </div>
 
@@ -166,23 +174,18 @@
     </div>
 
     <div id="importador" class="module">
-        <h2>Auditoría e Importación Masiva</h2>
+        <h2>Auditoría e Importación Masiva (3 Niveles)</h2>
         <div class="add-form-container">
-            <p style="margin-top:0;"><strong>1. Pega tu bloque de texto generado por la IA.</strong><br>La app leerá automáticamente las etiquetas <code>[Área: ...] [Norma: ...]</code> para clasificar todo el bloque.</p>
+            <p style="margin-top:0;"><strong>1. Pega tu bloque de texto generado por la IA.</strong><br>La app leerá automáticamente las etiquetas <code>[Área: ...] [Norma: ...] [Libro: ...]</code>.</p>
             <textarea id="textoImportacion" class="form-input" rows="8" placeholder="Pega tu bloque de preguntas aquí..."></textarea>
             <button class="btn btn-primary" style="width: 100%;" onclick="procesarTextoImportacion()">⚙️ Auditar y Clasificar</button>
         </div>
 
         <div id="ventanaRevision" style="display: none; background: white; border: 2px solid var(--secondary); padding: 20px; border-radius: 8px;">
             <h3 style="color: var(--secondary); margin-top: 0;">2. Auditoría Previa (Control de Calidad)</h3>
-            
-            <div class="audit-summary" id="resumenAuditoria">
-                </div>
-
-            <p style="color: #7f8c8d; font-size: 14px;">Revisa cómo la app clasificó tus preguntas. Si hay un error, puedes corregir el Área o la Norma en los cajones de abajo antes de guardar.</p>
-            
+            <div class="audit-summary" id="resumenAuditoria"></div>
+            <p style="color: #7f8c8d; font-size: 14px;">Revisa cómo la app clasificó tus preguntas. Puedes corregir Área, Norma o Libro antes de guardar.</p>
             <div id="listaRevision" style="margin-bottom: 20px;"></div>
-            
             <button class="btn btn-success" style="width: 100%; font-size: 18px;" onclick="confirmarSubidaMasiva()">✅ Confirmar Clasificación e Importar a la Nube</button>
         </div>
     </div>
@@ -212,6 +215,7 @@
   let modoExamenActual = "";
   let revisionCorrectas = [], revisionIncorrectas = [];
   let preguntasPendientesImportar = [];
+  let examEnModoEstudio = false;
 
   // --- CARGA DE BASE DE DATOS ---
   window.cargarPreguntasDesdeNube = async function() {
@@ -233,20 +237,36 @@
       actualizarNormasBib(); actualizarNormasExamen();
   }
 
+  // Generador Inteligente de Checkboxes combinando Norma y Libro
   window.generarCheckboxesNormas = function(idArea, idContenedor, funcionFiltro) {
       const areaSelec = document.getElementById(idArea).value;
       const cont = document.getElementById(idContenedor);
       
       if (areaSelec === 'todas') {
-          cont.innerHTML = '<div style="color:#7f8c8d; font-size:14px; padding:10px;">Selecciona un área para elegir normas específicas.</div>';
+          cont.innerHTML = '<div style="color:#7f8c8d; font-size:14px; padding:10px;">Selecciona un área para elegir normas y libros específicos.</div>';
           if(funcionFiltro) window[funcionFiltro](); return;
       }
-      const normas = [...new Set(window.bancoPreguntas.filter(p => (p.area || "General") === areaSelec).map(p => p.norma || "General"))].sort();
-      if(normas.length === 0) { cont.innerHTML = 'No hay normas registradas.'; return; }
 
-      let html = `<label style="font-weight:bold; width:100%; display:block; margin-bottom:5px;">Elige las normas a incluir:</label><div class="checkbox-group">`;
-      html += normas.map(n => `<label class="checkbox-label"><input type="checkbox" class="chk-norma-${idContenedor}" value="${n}" checked onchange="${funcionFiltro}()"> <span>${n}</span></label>`).join('');
+      // Encontrar combinaciones únicas de "Norma ||| Libro"
+      let combinaciones = [];
+      window.bancoPreguntas.forEach(p => {
+          if (p.area === areaSelec) {
+              let combo = `${p.norma || 'General'}|||${p.libro || 'General'}`;
+              if (!combinaciones.includes(combo)) combinaciones.push(combo);
+          }
+      });
+      combinaciones.sort();
+
+      if(combinaciones.length === 0) { cont.innerHTML = 'No hay datos registrados.'; return; }
+
+      let html = `<label style="font-weight:bold; width:100%; display:block; margin-bottom:5px;">Elige las Normas/Libros a incluir:</label><div class="checkbox-group">`;
+      html += combinaciones.map(c => {
+          let [norma, libro] = c.split('|||');
+          let labelTexto = libro === 'General' ? norma : `${norma} (${libro})`;
+          return `<label class="checkbox-label"><input type="checkbox" class="chk-norma-${idContenedor}" value="${c}" checked onchange="${funcionFiltro}()"> <span>${labelTexto}</span></label>`;
+      }).join('');
       html += `</div>`;
+      
       cont.innerHTML = html;
       if(funcionFiltro) window[funcionFiltro]();
   };
@@ -262,16 +282,21 @@
       
       if(fArea !== 'todas') {
           const checkboxes = document.querySelectorAll(`.chk-norma-checkboxesNormasBib:checked`);
-          const normasSeleccionadas = Array.from(checkboxes).map(cb => cb.value);
-          f = f.filter(p => p.area === fArea && normasSeleccionadas.includes(p.norma));
+          const combosSeleccionados = Array.from(checkboxes).map(cb => cb.value); // Formato: "Norma|||Libro"
+          
+          f = f.filter(p => {
+              if (p.area !== fArea) return false;
+              let miCombo = `${p.norma || 'General'}|||${p.libro || 'General'}`;
+              return combosSeleccionados.includes(miCombo);
+          });
       }
       if(busqueda) f = f.filter(p => p.texto.toLowerCase().includes(busqueda));
       
       document.getElementById('listaPreguntas').innerHTML = f.map((p, i) => `<div class="q-item">
           <button onclick="eliminarPregunta('${p.id_firebase}')" style="float:right; background:var(--danger); color:white; border:none; padding:5px 10px; border-radius:4px; cursor:pointer;">🗑️</button>
-          <span style="font-size:12px; color:white; background:var(--primary); padding:3px 6px; border-radius:4px; font-weight:bold;">📁 ${p.area||'N/A'} > ${p.norma||'N/A'}</span>
+          <span style="font-size:12px; color:white; background:var(--primary); padding:3px 6px; border-radius:4px; font-weight:bold;">📁 ${p.area||'N/A'} > ${p.norma||'N/A'} > ${p.libro||'General'}</span>
           <br><strong style="display:block; margin-top:8px;">${i+1}. ${p.texto}</strong>
-          <span style="color:var(--success); font-size:14px;">✔ Respuesta: ${p.opciones[p.correcta]}</span>
+          <span style="color:var(--success); font-size:14px; display:block; margin-top:5px;">✔ <b>Respuesta y Base Legal:</b> ${p.respuestaTexto || p.opciones[p.correcta]}</span>
       </div>`).join('');
       document.getElementById('totalBiblioteca').innerText = f.length;
   };
@@ -291,44 +316,77 @@
   };
 
   // --- SIMULADOR ---
-  // (El simulador se mantiene igual con el temporizador y el Mix & Match que hicimos antes)
   window.iniciarSimulacroInteligente = function() {
       let vistas = JSON.parse(localStorage.getItem('simuladorVistas') || '[]');
       let cantidad = parseInt(document.getElementById('configCantidadGlobal').value);
       let disponibles = window.bancoPreguntas.filter(p => !vistas.includes(p.id_firebase));
+      
       if (disponibles.length < cantidad) {
           alert("¡Has repasado casi todo el banco! Se reiniciará la memoria.");
           vistas = []; localStorage.setItem('simuladorVistas', '[]'); disponibles = window.bancoPreguntas;
       }
       disponibles = disponibles.sort(() => Math.random() - 0.5).slice(0, Math.min(cantidad, disponibles.length));
+      
+      // Inteligente siempre es realista, pero podemos dejar que el checkbox mande
+      examEnModoEstudio = document.getElementById('modoEstudioCheck')?.checked || false;
       iniciarExamen(disponibles, "General Inteligente");
   };
 
   window.iniciarSimulacroEspecifico = function() {
       const area = document.getElementById('configAreaExamen').value;
       const cant = document.getElementById('configCantidadEspecifica').value;
+      examEnModoEstudio = document.getElementById('modoEstudioCheck').checked;
+      
       let filtradas = window.bancoPreguntas;
       if (area !== 'todas') {
           const checkboxes = document.querySelectorAll(`.chk-norma-checkboxesNormasExamen:checked`);
-          const normasSeleccionadas = Array.from(checkboxes).map(cb => cb.value);
-          if(normasSeleccionadas.length === 0) return alert("⚠️ Debes seleccionar al menos una Norma.");
-          filtradas = filtradas.filter(p => p.area === area && normasSeleccionadas.includes(p.norma));
+          const combosSeleccionados = Array.from(checkboxes).map(cb => cb.value);
+          
+          if(combosSeleccionados.length === 0) return alert("⚠️ Debes seleccionar al menos una Norma/Libro.");
+          
+          filtradas = filtradas.filter(p => {
+              if (p.area !== area) return false;
+              let miCombo = `${p.norma || 'General'}|||${p.libro || 'General'}`;
+              return combosSeleccionados.includes(miCombo);
+          });
       }
       if (filtradas.length === 0) return alert("No hay preguntas para esta selección.");
+      
       filtradas = filtradas.sort(() => Math.random() - 0.5);
       let cantidadFinal = cant === 'todas' ? filtradas.length : parseInt(cant);
+      
       iniciarExamen(filtradas.slice(0, cantidadFinal), `Específico: ${area}`);
   };
 
   function iniciarExamen(preguntas, modo) {
-      document.getElementById('examIntro').style.display = 'none'; document.getElementById('examContainer').style.display = 'block'; document.getElementById('btnPausar').style.display = 'inline-block';
-      modoExamenActual = modo; preguntasActuales = preguntas; respuestasUsuario = {};
+      document.getElementById('examIntro').style.display = 'none'; 
+      document.getElementById('examContainer').style.display = 'block'; 
+      document.getElementById('btnPausar').style.display = 'inline-block';
+      
+      modoExamenActual = modo + (examEnModoEstudio ? " (Modo Estudio)" : " (Realista)");
+      preguntasActuales = preguntas; respuestasUsuario = {};
+      
       const cont = document.getElementById('preguntasExamenRender');
       cont.innerHTML = preguntasActuales.map((p, index) => {
           let opcionesMezcladas = p.opciones.map((txt, idxO) => ({ txt, idxO })).sort(() => Math.random() - 0.5);
-          let html = opcionesMezcladas.map(opc => `<label style="display:block; padding:10px; border:1px solid #ccc; border-radius:4px; margin-bottom:8px; cursor:pointer;"><input type="radio" name="p_${index}" onchange="guardarRespuesta(${index}, ${opc.idxO})" style="margin-right:10px;"> ${opc.txt}</label>`).join('');
-          return `<div class="exam-question"><span style="background:var(--secondary); color:white; padding:2px 6px; border-radius:4px; font-size:12px;">📁 ${p.area||'N/A'} - ${p.norma||'N/A'}</span> <h4 style="margin-top:5px;">${index + 1}. ${p.texto}</h4>${html}</div>`;
+          let htmlOpciones = opcionesMezcladas.map(opc => `<label style="display:block; padding:10px; border:1px solid #ccc; border-radius:4px; margin-bottom:8px; cursor:pointer;"><input type="radio" name="p_${index}" onchange="guardarRespuesta(${index}, ${opc.idxO})" style="margin-right:10px;"> ${opc.txt}</label>`).join('');
+          
+          // Lógica del MODO ESTUDIO
+          let btnEstudio = examEnModoEstudio ? `
+              <button class="btn btn-warning" style="margin-top:10px; font-size:14px; padding:8px 12px;" onclick="document.getElementById('ayuda_${index}').style.display='block'">👀 Consultar Base Legal</button>
+              <div id="ayuda_${index}" style="display:none; margin-top:10px; padding:15px; background:#e8f8f5; border-left:4px solid var(--success); color:var(--dark);">
+                  <strong style="color:var(--success);">✅ Respuesta Correcta y Artículo:</strong><br>
+                  ${p.respuestaTexto || p.opciones[p.correcta]}
+              </div>` : '';
+
+          return `<div class="exam-question">
+                    <span style="background:var(--secondary); color:white; padding:2px 6px; border-radius:4px; font-size:12px;">📁 ${p.area||'N/A'} > ${p.norma||'N/A'} > ${p.libro||'General'}</span> 
+                    <h4 style="margin-top:8px;">${index + 1}. ${p.texto}</h4>
+                    ${htmlOpciones}
+                    ${btnEstudio}
+                  </div>`;
       }).join('');
+      
       tiempoRestante = 7200; fechaFinEstimada = Date.now() + (tiempoRestante * 1000); enPausa = false; document.getElementById('btnPausar').innerText = "⏸️ Pausa";
       iniciarReloj();
   }
@@ -346,31 +404,48 @@
   }
   window.togglePausa = function() { enPausa = !enPausa; const btn = document.getElementById('btnPausar'); if(enPausa) { tiempoRestanteAlPausar = tiempoRestante; btn.innerText = "▶️ Reanudar"; btn.classList.replace('btn-warning', 'btn-success'); document.getElementById('examContainer').style.opacity = '0.1'; } else { fechaFinEstimada = Date.now() + (tiempoRestanteAlPausar * 1000); btn.innerText = "⏸️ Pausa"; btn.classList.replace('btn-success', 'btn-warning'); document.getElementById('examContainer').style.opacity = '1'; } };
   window.guardarRespuesta = (idx, valor) => respuestasUsuario[idx] = valor;
+  
   window.finalizarExamen = async function() {
       clearInterval(tiempoInterval); document.getElementById('btnPausar').style.display = 'none';
       const tiempoDemorado = 7200 - tiempoRestante; const txtDemorado = `${Math.floor(tiempoDemorado/3600).toString().padStart(2,'0')}:${Math.floor((tiempoDemorado%3600)/60).toString().padStart(2,'0')}:${(tiempoDemorado%60).toString().padStart(2,'0')}`;
+      
       revisionCorrectas = []; revisionIncorrectas = [];
       let vistas = JSON.parse(localStorage.getItem('simuladorVistas') || '[]');
+      
       preguntasActuales.forEach((p, idx) => {
           if (!vistas.includes(p.id_firebase)) vistas.push(p.id_firebase);
           if(respuestasUsuario[idx] === p.correcta) revisionCorrectas.push({p, r: respuestasUsuario[idx]}); else revisionIncorrectas.push({p, r: respuestasUsuario[idx]});
       });
       localStorage.setItem('simuladorVistas', JSON.stringify(vistas));
+      
       let multTotales = preguntasActuales.length; let nota = multTotales > 0 ? ((revisionCorrectas.length / multTotales) * 10).toFixed(2) : "0";
+      
       document.getElementById('examContainer').style.display = 'none'; document.getElementById('tiempoDemoradoTexto').innerText = txtDemorado; document.getElementById('notaFinal').innerText = `${nota} / 10`; document.getElementById('resCorrectas').innerText = revisionCorrectas.length; document.getElementById('resIncorrectas').innerText = revisionIncorrectas.length;
       document.getElementById('resultadosExamen').style.display = 'block'; document.getElementById('moduloRevision').style.display = 'none';
+      
       await addDoc(collection(db, "historial"), { fecha: new Date().toLocaleString(), modo: modoExamenActual, nota: `${nota}/10`, tiempo: txtDemorado, timestamp: new Date() });
   };
 
+  // --- REVISIÓN CON ARTÍCULOS ---
   window.verRevision = (tipo) => {
       const cont = document.getElementById('contenidoRevision'); const titulo = document.getElementById('tituloRevision'); document.getElementById('moduloRevision').style.display = 'block';
       let esCor = tipo === 'correctas'; titulo.innerText = esCor ? "Respuestas Correctas" : "Errores Cometidos"; titulo.style.color = esCor ? "var(--success)" : "var(--danger)";
       let lista = esCor ? revisionCorrectas : revisionIncorrectas;
-      cont.innerHTML = lista.map(i => `<div style="margin-bottom:15px; padding:15px; background:${esCor?'#e8f8f5':'#fdedec'}; border-left:4px solid ${esCor?'var(--success)':'var(--danger)'};"><strong>${i.p.texto}</strong><br><span style="color:${esCor?'var(--success)':'var(--danger)'}">Tu elección: ${i.r !== undefined ? i.p.opciones[i.r] : 'En blanco'}</span><br><span style="color:var(--success)">Correcta real: ${i.p.opciones[i.p.correcta]}</span></div>`).join('');
+      
+      // La mejora fundamental: Mostrar el texto de respuesta completo que incluye el artículo
+      cont.innerHTML = lista.map(i => `
+        <div style="margin-bottom:15px; padding:15px; background:${esCor?'#e8f8f5':'#fdedec'}; border-left:4px solid ${esCor?'var(--success)':'var(--danger)'};">
+            <strong>${i.p.texto}</strong><br>
+            <span style="color:${esCor?'var(--success)':'var(--danger)'}; margin-bottom:5px; display:block;">Tu elección: ${i.r !== undefined ? i.p.opciones[i.r] : 'En blanco'}</span>
+            <div style="background:white; padding:10px; border:1px solid #ccc; border-radius:4px;">
+                <span style="color:var(--success); font-weight:bold;">✔ Correcta y Fundamento Legal:</span><br>
+                <span style="color:var(--dark);">${i.p.respuestaTexto || i.p.opciones[i.p.correcta]}</span>
+            </div>
+        </div>`).join('');
       document.getElementById('moduloRevision').scrollIntoView({behavior: 'smooth'});
   };
 
-  // --- IMPORTADOR INTELIGENTE CON AUDITORÍA PREVIA ---
+  // --- IMPORTADOR INTELIGENTE (3 NIVELES) ---
   window.procesarTextoImportacion = function() {
       const texto = document.getElementById('textoImportacion').value;
       if (!texto.trim()) return alert("El cajón está vacío.");
@@ -379,58 +454,56 @@
       preguntasPendientesImportar = []; 
       
       let pActual = null;
-      let tagAreaActual = "General";
-      let tagNormaActual = "General";
-      let conteoEstadisticas = {}; // Para el resumen
+      let tagAreaActual = "General", tagNormaActual = "General", tagLibroActual = "General";
+      let conteoEstadisticas = {}; 
 
       for(let l of lineas) {
           let lLim = l.replace(/\*\*/g, '').trim();
 
-          // 1. Escanear si la línea tiene etiquetas de [Área] y [Norma]
+          // Escanear las 3 etiquetas
           let matchArea = lLim.match(/\[[ÁA]rea:\s*(.+?)\]/i);
           let matchNorma = lLim.match(/\[Norma:\s*(.+?)\]/i);
+          let matchLibro = lLim.match(/\[Libro:\s*(.+?)\]/i);
           
-          if (matchArea || matchNorma) {
+          if (matchArea || matchNorma || matchLibro) {
               if (matchArea) tagAreaActual = matchArea[1].trim();
               if (matchNorma) tagNormaActual = matchNorma[1].trim();
-              continue; // Pasamos a la siguiente línea, ya guardamos la etiqueta
+              if (matchLibro) tagLibroActual = matchLibro[1].trim();
+              continue; 
           }
 
-          // 2. Detectar inicio de pregunta
           if (/^\d+[\.\-\)]?\s+/.test(lLim)) { 
               if (pActual && pActual.opciones.length > 1 && pActual.respuestaTexto) {
                   preguntasPendientesImportar.push(pActual);
-                  // Sumar al resumen estadístico
-                  let key = `${pActual.area} - ${pActual.norma}`;
+                  let key = `${pActual.area} > ${pActual.norma} > ${pActual.libro}`;
                   conteoEstadisticas[key] = (conteoEstadisticas[key] || 0) + 1;
               }
               pActual = { 
                   texto: lLim.replace(/^\d+[\.\-\)]?\s*/, ''), 
                   tipo: 'opcion_multiple', 
-                  area: tagAreaActual, // Hereda la última etiqueta detectada
-                  norma: tagNormaActual, // Hereda la última etiqueta detectada
+                  area: tagAreaActual, 
+                  norma: tagNormaActual, 
+                  libro: tagLibroActual,
                   opciones: [], 
                   respuestaTexto: "", 
                   correcta: 0 
               };
           } 
-          // 3. Detectar Opciones
           else if (/^[a-e][\.\-\)]\s+/i.test(lLim) && pActual) { 
               pActual.opciones.push(lLim.replace(/^[a-e][\.\-\)]\s*/i, '')); 
           } 
-          // 4. Detectar Respuesta Correcta
           else if (/^Respuesta correcta[:\s]+/i.test(lLim) && pActual) { 
+              // Guardamos el texto completo que incluye el artículo para usarlo en la revisión
               pActual.respuestaTexto = lLim.replace(/^Respuesta correcta[:\s]*/i, '').trim(); 
           } 
       }
-      // Guardar la última pregunta
+      
       if (pActual && pActual.opciones.length > 1 && pActual.respuestaTexto) {
           preguntasPendientesImportar.push(pActual);
-          let key = `${pActual.area} - ${pActual.norma}`;
+          let key = `${pActual.area} > ${pActual.norma} > ${pActual.libro}`;
           conteoEstadisticas[key] = (conteoEstadisticas[key] || 0) + 1;
       }
 
-      // Validar correcta cruzando textos
       preguntasPendientesImportar.forEach(p => {
           let rMin = p.respuestaTexto.toLowerCase();
           p.correcta = p.opciones.findIndex(o => o.toLowerCase().includes(rMin) || rMin.includes(o.toLowerCase()));
@@ -439,28 +512,30 @@
 
       if (preguntasPendientesImportar.length === 0) return alert("No se detectó el formato. Asegúrate de usar el Prompt Maestro.");
 
-      // Generar Resumen
-      let resumenHTML = `<h4 style="margin-top:0;">📊 Resumen de Detección Automática:</h4><ul>`;
+      let resumenHTML = `<h4 style="margin-top:0;">📊 Resumen de Detección Automática (3 Niveles):</h4><ul>`;
       for (const [key, count] of Object.entries(conteoEstadisticas)) {
           resumenHTML += `<li><strong>${count}</strong> preguntas asignadas a: <em>${key}</em></li>`;
       }
       resumenHTML += `</ul>`;
       document.getElementById('resumenAuditoria').innerHTML = resumenHTML;
 
-      // Generar Interfaz de Auditoría
       document.getElementById('listaRevision').innerHTML = preguntasPendientesImportar.map((p, i) => `
           <div class="audit-item">
               <strong>${i+1}. ${p.texto}</strong><br>
-              <span style="color:var(--success); font-size:14px;">✔ Respuesta: ${p.opciones[p.correcta]}</span>
+              <span style="color:var(--success); font-size:14px; display:block; margin:5px 0;">✔ <b>Base Legal:</b> ${p.respuestaTexto}</span>
               
               <div class="audit-inputs">
                   <div style="flex:1;">
-                      <label style="font-size:12px; font-weight:bold; color:var(--primary);">📁 Modificar Área:</label>
+                      <label style="font-size:12px; font-weight:bold; color:var(--primary);">📁 Área:</label>
                       <input type="text" id="auditArea_${i}" class="audit-input" value="${p.area}">
                   </div>
                   <div style="flex:1;">
-                      <label style="font-size:12px; font-weight:bold; color:var(--primary);">📄 Modificar Norma:</label>
+                      <label style="font-size:12px; font-weight:bold; color:var(--primary);">📄 Norma:</label>
                       <input type="text" id="auditNorma_${i}" class="audit-input" value="${p.norma}">
+                  </div>
+                  <div style="flex:1;">
+                      <label style="font-size:12px; font-weight:bold; color:var(--primary);">📚 Libro/Sub-norma:</label>
+                      <input type="text" id="auditLibro_${i}" class="audit-input" value="${p.libro}">
                   </div>
               </div>
           </div>
@@ -469,7 +544,6 @@
       document.getElementById('ventanaRevision').style.display = 'block';
   };
 
-  // --- CONFIRMAR Y GUARDAR CAMBIOS DE LA AUDITORÍA ---
   window.confirmarSubidaMasiva = async function() {
       const btn = event.target; btn.innerText = "⏳ Subiendo a la nube..."; btn.disabled = true;
       let count = 0;
@@ -477,14 +551,10 @@
       for (let i = 0; i < preguntasPendientesImportar.length; i++) {
           let p = preguntasPendientesImportar[i];
           
-          // LEER LOS VALORES DE LA AUDITORÍA POR SI EL USUARIO LOS EDITÓ
-          let areaAuditada = document.getElementById(`auditArea_${i}`).value.trim();
-          let normaAuditada = document.getElementById(`auditNorma_${i}`).value.trim();
-          
-          p.area = areaAuditada || "General";
-          p.norma = normaAuditada || "General";
+          p.area = document.getElementById(`auditArea_${i}`).value.trim() || "General";
+          p.norma = document.getElementById(`auditNorma_${i}`).value.trim() || "General";
+          p.libro = document.getElementById(`auditLibro_${i}`).value.trim() || "General";
 
-          // Evitar duplicados exactos
           if (!window.bancoPreguntas.some(base => base.texto.toLowerCase() === p.texto.toLowerCase())) {
               await addDoc(collection(db, "preguntas"), { ...p, fechaCreacion: new Date() }); 
               count++;
